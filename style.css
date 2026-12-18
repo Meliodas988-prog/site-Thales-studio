@@ -1,0 +1,173 @@
+@font-face {
+  font-family: 'Graffite';
+  src: url('graffite.ttf') format('truetype');
+}
+
+body {
+  background: #F6F1E6;
+  font-family: Arial;
+  padding: 20px;
+  max-width: 500px;
+  margin: auto;
+  color: #3a3a3a;
+}
+
+/* TÍTULO GRAFITE VERDE */
+h1 {
+  font-family: 'Graffite', Arial, sans-serif;
+  text-align: center;
+  font-size: 44px;
+  line-height: 1.1;
+  color: #A9B98C;
+  text-transform: uppercase;
+  -webkit-text-stroke: 2px #657154;
+  text-shadow:
+    3px 3px 0px #657154,
+    6px 6px 0px #E3D8BC,
+    8px 8px 15px rgba(0,0,0,0.25);
+  transform: rotate(-2deg);
+  margin: 20px 0 30px 0;
+}
+
+h2 {
+  color: #657154;
+}
+
+h3 {
+  color: #657154;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 12px;
+  border: 1px solid #A9B98C;
+  background: white;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 12px;
+  border: none;
+  background: #657154;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #556047;
+}
+
+.login-box {
+  background: #E3D8BC;
+  padding: 15px;
+  border-radius: 15px;
+  margin-bottom: 20px;
+}
+
+.logado {
+  background: #A9B98C;
+  color: white;
+  padding: 12px;
+  border-radius: 12px;
+  text-align: center;
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+
+.sair-btn {
+  background: #657154;
+  width: auto;
+  padding: 6px 12px;
+  margin-left: 10px;
+}
+
+.horario {
+  padding: 12px;
+  margin: 5px 0;
+  border-radius: 12px;
+  text-align: center;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.livre {
+  background: #A9B98C;
+  color: white;
+}
+
+.ocupado {
+  background: #E3D8BC;
+  color: #8a7a5a;
+  cursor: not-allowed;
+}
+
+.selecionado {
+  outline: 3px solid #657154;
+}
+
+.nota {
+  background: white;
+  padding: 12px;
+  border-radius: 12px;
+  margin: 8px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-left: 5px solid #657154;
+  position: relative;
+}
+
+.pontinhos {
+  width: auto;
+  background: none;
+  color: #657154;
+  font-size: 24px;
+  padding: 0 10px;
+  margin: 0;
+}
+
+.menu {
+  display: none;
+  position: absolute;
+  right: 10px;
+  top: 45px;
+  background: white;
+  border: 1px solid #E3D8BC;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  z-index: 10;
+  width: 160px;
+  overflow: hidden;
+}
+
+.menu button {
+  background: white;
+  color: #333;
+  text-align: left;
+  margin: 0;
+  border-radius: 0;
+  font-weight: normal;
+  border-bottom: 1px solid #F6F1E6;
+}
+
+.menu .excluir-btn {
+  color: red;
+}
+
+#mensagem {
+  text-align: center;
+  font-weight: bold;
+}
+
+#erroLogin {
+  color: red;
+  text-align: center;
+}

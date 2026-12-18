@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Thales Barber Studio - Agendamento</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<script>
+  if (!localStorage.getItem('usuarioLogado')) {
+    window.location.href = 'login.html';
+  }
+</script>
+
+<h1>Studio<br>Agendamento</h1>
+
+<div class="logado">
+  Olá, <span id="nomeUsuario"></span>!
+  <button class="sair-btn" onclick="sair()">Sair</button>
+</div>
+
+<h2>1. Escolha o dia</h2>
+<input type="date" id="dia" onchange="mostrarHorarios()">
+
+<h2>2. Escolha o horário</h2>
+<div id="listaHorarios"><p>Escolha um dia primeiro</p></div>
+
+<h2>3. Seu nome</h2>
+<input type="text" id="nome" placeholder="Digite seu nome">
+<input type="text" id="horaSelecionada" placeholder="Clique num horário livre" readonly>
+
+<button onclick="agendar()">MARCAR HORÁRIO</button>
+<p id="mensagem"></p>
+
+<div id="areaDono" style="display:none">
+  <h2>Bloco de Notas - Área do Dono</h2>
+  <p>Você está logado como dono, pode editar e excluir.</p>
+  <div id="listaNotas"></div>
+</div>
+
+<script>
+const horariosDoSalao = ["08:00","09:00","10:00","11:00","13:00","14:00","15:00","16:00","17:00"];
+let horaEscolhida = "";
+let agendamentos = JSON.parse(localStorage.getItem('agendamentos')) || [];
+
+// Pega quem logou no login.html
+const usuarioLogado = localStorage.getItem('usuarioLogado');
+const tipoUsuario = localStorage.getItem('tipoUsuario');
+const donoLogado = tipoUsuario === 'dono';
+
+document.getElementById('nomeUsuario').textContent = usuarioLogado;
+document.getElementById('nome').value = usuarioLogado;
+
+// Mostra a área do dono só se for dono
+if (donoLogado) {
+  document.getElementById('areaDono').style.display = "block";
+  mostrarNotas();
+}
+
+function sair() {
+  localStorage.removeItem('usuarioLogado');
+  localStorage.removeItem('tipoUsuario');
+  window.location.href = 'login.html';
+}
+
+function mostrarHorarios() {
+  const dia = document.getElementById('dia').value;
+  const lista = document.getElementById('listaHorarios');
+  lista.innerHTML = "";
+  horaEscolhida = "";
+  document.getElementById('horaSelecionada').value = "";
+  if (!dia) { lista.innerHTML = "<p>Escolha um dia primeiro</p>"; return; }
+  let ocupadosNesseDia = agendamentos.filter(a => a.dia === dia).map(a => a.hora);
+  for (let hora of horariosDoSalao) {
+    let div = document.createElement('div');
+    if (ocupadosNesseDia.includes(hora)) {
+      let quem = agendamentos.find(a => a.dia === dia && a.hora === hora);
+      div.className = "horario ocupado";
+      div.textContent = donoLogado ? hora + " - OCUPADO " + quem.nome : hora + " - OCUPADO";
+    } else {
+      div.className = "horario livre";
+      div.textContent = hora + " - LIVRE Clique para marcar";
+      div.onclick = function() {
+        horaEscolhida = hora;
+        document.getElementById('horaSelecionada').value = hora;
+        document.querySelectorAll('.horario').forEach(h => h.classList.remove('selecionado'));
+        div.classList.add('selecionado');
+      };
+    }
+    lista.appendChild(div);
+  }
+}
+
+function agendar() {
+  const dia = document.getElementById('dia').value;
+  const nome = document.getElementById('nome').value.trim();
+  const msg = document.getElementById('mensagem');
+  if (!dia || !nome || !horaEscolhida) {
+    msg.textContent = "Preencha dia, nome e clique num horário livre!";
+    return;
+  }
+  let jaOcupado = agendamentos.some(a => a.dia === dia && a.hora === horaEscolhida);
+  if (jaOcupado) {
+    msg.textContent = "Ops! Esse horário acabou de ser ocupado.";
+    mostrarHorarios(); return;
+  }
+  agendamentos.push({ dia: dia, hora: horaEscolhida, nome: nome });
+  localStorage.setItem('agendamentos', JSON.stringify(agendamentos));
+  msg.textContent = "Marcado! " + nome + " - " + dia + " às " + horaEscolhida;
+  document.getElementById('nome').value = usuarioLogado;
+  mostrarHorarios();
+  if (donoLogado) mostrarNotas();
+}
+
+function mostrarNotas() {
+  if (!donoLogado) return;
+  const divNotas = document.getElementById('listaNotas');
+  divNotas.innerHTML = "";
+  if (agendamentos.length === 0) { divNotas.innerHTML = "<p>Nenhum agendamento ainda.</p>"; return; }
+  agendamentos.sort((a,b) => (a.dia + a.hora).localeCompare(b.dia + b.hora));
+  agendamentos.forEach((a, index) => {
+    let dataBonita = a.dia.split('-').reverse().join('/');
+    let notaDiv = document.createElement('div');
+    notaDiv.className = "nota";
+    notaDiv.innerHTML = `
+      <span><b>${a.nome}</b><br>${dataBonita} às ${a.hora}</span>
+      <button class="pontinhos" onclick="abrirMenu(event, ${index})">⋮</button>
+      <div class="menu" id="menu-${index}">
+        <button onclick="verDetalhes(${index})">Ver detalhes</button>
+        <button onclick="editarNome(${index})">Editar nome</button>
+        <button class="excluir-btn" onclick="excluir(${index})">Excluir</button>
+      </div>
+    `;
+    divNotas.appendChild(notaDiv);
+  });
+}
+
+function abrirMenu(event, index) {
+  event.stopPropagation();
+  document.querySelectorAll('.menu').forEach(m => m.style.display = 'none');
+  let menu = document.getElementById('menu-' + index);
+  menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+}
+document.addEventListener('click', () => {
+  document.querySelectorAll('.menu').forEach(m => m.style.display = 'none');
+});
+function verDetalhes(index) {
+  let a = agendamentos[index];
+  let dataBonita = a.dia.split('-').reverse().join('/');
+  alert("Cliente: " + a.nome + "\nDia: " + dataBonita + "\nHora: " + a.hora);
+}
+function editarNome(index) {
+  let novoNome = prompt("Digite o novo nome:", agendamentos[index].nome);
+  if (novoNome && novoNome.trim() !== "") {
+    agendamentos[index].nome = novoNome.trim();
+    localStorage.setItem('agendamentos', JSON.stringify(agendamentos));
+    mostrarNotas(); mostrarHorarios();
+  }
+}
+function excluir(index) {
+  if (confirm("Excluir esse agendamento?")) {
+    agendamentos.splice(index, 1);
+    localStorage.setItem('agendamentos', JSON.stringify(agendamentos));
+    mostrarHorarios(); mostrarNotas();
+  }
+}
+
+mostrarHorarios();
+</script>
+</body>
+</html>

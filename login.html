@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - Thales Barber Studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Thales<br>Barber Studio</h1>
+
+<div class="box">
+  <h2>Entrar</h2>
+  <input type="text" id="nome" placeholder="Seu nome">
+  <input type="password" id="senha" placeholder="Sua senha">
+  <button onclick="logar()">Entrar</button>
+  <button class="criar-btn" onclick="criarConta()">Criar conta nova</button>
+  <p id="msg"></p>
+</div>
+
+<script>
+// --- DONOS FIXOS, SÓ VOCÊS DOIS ---
+const DONOS = {
+  "Talisson": "talisson123",
+  "Gustavo": "gustavo123"
+};
+
+function pegarClientes() {
+  return JSON.parse(localStorage.getItem('clientesThales') || '{}');
+}
+function salvarClientes(c) {
+  localStorage.setItem('clientesThales', JSON.stringify(c));
+}
+
+function criarConta() {
+  const nome = document.getElementById('nome').value.trim();
+  const senha = document.getElementById('senha').value.trim();
+  const msg = document.getElementById('msg');
+
+  if (!nome || !senha) {
+    msg.textContent = 'Preenche nome e senha pra criar!';
+    msg.className = 'erro';
+    return;
+  }
+  if (DONOS[nome]) {
+    msg.textContent = 'Esse nome é de dono! Entra com a senha de dono.';
+    msg.className = 'erro';
+    return;
+  }
+
+  const clientes = pegarClientes();
+  if (clientes[nome]) {
+    msg.textContent = 'Esse nome já existe! Tenta outro ou clica em Entrar.';
+    msg.className = 'erro';
+    return;
+  }
+
+  clientes[nome] = senha;
+  salvarClientes(clientes);
+  msg.textContent = 'Conta criada! Agora clica em Entrar.';
+  msg.className = 'ok';
+}
+
+function logar() {
+  const nome = document.getElementById('nome').value.trim();
+  const senha = document.getElementById('senha').value.trim();
+  const msg = document.getElementById('msg');
+
+  // 1. Testa se é DONO
+  if (DONOS[nome] && DONOS[nome] === senha) {
+    localStorage.setItem('usuarioLogado', nome);
+    localStorage.setItem('tipoUsuario', 'dono');
+    window.location.href = 'index.html';
+    return;
+  }
+
+  // 2. Testa se é CLIENTE
+  const clientes = pegarClientes();
+  if (clientes[nome] && clientes[nome] === senha) {
+    localStorage.setItem('usuarioLogado', nome);
+    localStorage.setItem('tipoUsuario', 'cliente');
+    window.location.href = 'index.html';
+    return;
+  }
+
+  msg.textContent = 'Nome ou senha errados! Se é sua primeira vez, clica em Criar conta nova.';
+  msg.className = 'erro';
+}
+</script>
+
+</body>
+</html>
